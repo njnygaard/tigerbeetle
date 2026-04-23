@@ -1,0 +1,21 @@
+# Copy to tofu.tfvars and fill in.
+# tofu.tfvars is gitignored — the example file is not.
+#
+# DIGITALOCEAN_TOKEN must be set as an environment variable, not here.
+
+project_name = "tigerbeetle"
+environment  = "dev"
+do_region    = "nyc3"
+
+droplet_size   = "s-2vcpu-4gb"
+volume_size_gb = 50
+
+tigerbeetle_version = "0.17.1"
+
+# Replace with your current public IP.
+# Get it with: curl -s https://ifconfig.me
+ssh_allowed_cidrs    = ["203.0.113.42/32"]
+client_allowed_cidrs = ["203.0.113.42/32"]
+
+# Override if you don't use ed25519 keys.
+# ssh_pubkey_path = "~/.ssh/id_rsa.pub"

@@ -1,0 +1,98 @@
+#cloud-config
+# Rendered by OpenTofu's templatefile(). The only tofu interpolations are:
+#   $${cluster_id_hex}      -> injected 128-bit hex cluster ID
+#   $${tigerbeetle_version} -> pinned release (e.g. 0.17.1)
+#   $${volume_name}         -> DO volume name (matches the ext4 filesystem label)
+# Every other $${...} is tofu-escaping for a literal $${...} that systemd/bash evaluates at runtime.
+
+package_update: true
+package_upgrade: false
+packages:
+  - unzip
+  - curl
+  - ca-certificates
+
+groups:
+  - tigerbeetle
+
+users:
+  - name: tigerbeetle
+    system: true
+    primary_group: tigerbeetle
+    shell: /usr/sbin/nologin
+    lock_passwd: true
+
+mounts:
+  - [ "LABEL=tigerbeetle", "/var/lib/tigerbeetle", "ext4", "defaults,discard,noatime,nofail", "0", "2" ]
+
+write_files:
+  - path: /etc/tigerbeetle/tigerbeetle.env
+    owner: root:root
+    permissions: "0644"
+    content: |
+      TIGERBEETLE_CLUSTER_ID=${cluster_id_hex}
+      TIGERBEETLE_ADDRESSES=0.0.0.0:3000
+      TIGERBEETLE_REPLICA_INDEX=0
+      TIGERBEETLE_REPLICA_COUNT=1
+      TIGERBEETLE_CACHE_GRID_SIZE=1GiB
+      TIGERBEETLE_DATA_FILE=/var/lib/tigerbeetle/0_0.tigerbeetle
+
+  - path: /usr/local/bin/tigerbeetle-format-if-missing.sh
+    owner: root:root
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      # shellcheck disable=SC1091
+      source /etc/tigerbeetle/tigerbeetle.env
+      if [ ! -f "$${TIGERBEETLE_DATA_FILE}" ]; then
+        /usr/local/bin/tigerbeetle format \
+          --cluster="$${TIGERBEETLE_CLUSTER_ID}" \
+          --replica="$${TIGERBEETLE_REPLICA_INDEX}" \
+          --replica-count="$${TIGERBEETLE_REPLICA_COUNT}" \
+          --development \
+          "$${TIGERBEETLE_DATA_FILE}"
+        chown tigerbeetle:tigerbeetle "$${TIGERBEETLE_DATA_FILE}"
+      fi
+
+  - path: /etc/systemd/system/tigerbeetle.service
+    owner: root:root
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=TigerBeetle replica (${volume_name})
+      After=network-online.target
+      Wants=network-online.target
+      RequiresMountsFor=/var/lib/tigerbeetle
+
+      [Service]
+      Type=exec
+      EnvironmentFile=/etc/tigerbeetle/tigerbeetle.env
+      ExecStartPre=/usr/local/bin/tigerbeetle-format-if-missing.sh
+      ExecStart=/usr/local/bin/tigerbeetle start \
+        --cache-grid=$${TIGERBEETLE_CACHE_GRID_SIZE} \
+        --addresses=$${TIGERBEETLE_ADDRESSES} \
+        --development \
+        $${TIGERBEETLE_DATA_FILE}
+      Restart=on-failure
+      RestartSec=5
+      User=tigerbeetle
+      Group=tigerbeetle
+      ProtectSystem=strict
+      ReadWritePaths=/var/lib/tigerbeetle
+      NoNewPrivileges=true
+      PrivateTmp=true
+
+      [Install]
+      WantedBy=multi-user.target
+
+runcmd:
+  - [ mkdir, -p, /var/lib/tigerbeetle ]
+  - [ chown, "tigerbeetle:tigerbeetle", /var/lib/tigerbeetle ]
+  - [ chmod, "0750", /var/lib/tigerbeetle ]
+  - "curl -fsSL -o /tmp/tigerbeetle.zip https://github.com/tigerbeetle/tigerbeetle/releases/download/${tigerbeetle_version}/tigerbeetle-x86_64-linux.zip"
+  - "unzip -o /tmp/tigerbeetle.zip -d /tmp/"
+  - "install -m 0755 /tmp/tigerbeetle /usr/local/bin/tigerbeetle"
+  - "/usr/local/bin/tigerbeetle version"
+  - "systemctl daemon-reload"
+  - "systemctl enable --now tigerbeetle.service"

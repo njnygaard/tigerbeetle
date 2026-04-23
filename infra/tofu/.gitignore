@@ -1,0 +1,30 @@
+# OpenTofu keeps its working directory and lock file under .terraform/ and .terraform.lock.hcl
+# for backward compatibility with existing tooling. The lock file is intentionally committed
+# so every operator resolves the same provider versions; only the working directory is ignored.
+.terraform/
+
+# State files (local backend).
+*.tfstate
+*.tfstate.*
+*.tofustate
+*.tofustate.*
+
+# User-filled variable files — commit tofu.tfvars.example, not the real thing.
+tofu.tfvars
+terraform.tfvars
+*.auto.tfvars
+*.auto.tofuvars
+
+# OpenTofu / HCL crash logs.
+crash.log
+crash.*.log
+
+# Override files — local-only tweaks, never committed.
+override.tofu
+override.tofu.json
+*_override.tofu
+*_override.tofu.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
