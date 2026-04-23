@@ -26,6 +26,22 @@ mounts:
   - [ "LABEL=tigerbeetle", "/var/lib/tigerbeetle", "ext4", "defaults,discard,noatime,nofail", "0", "2" ]
 
 write_files:
+  # sshd hardening - key-only auth so port 22 can safely be open to 0.0.0.0/0.
+  - path: /etc/ssh/sshd_config.d/10-tigerbeetle-hardening.conf
+    owner: root:root
+    permissions: "0644"
+    content: |
+      PasswordAuthentication no
+      PermitEmptyPasswords no
+      KbdInteractiveAuthentication no
+      ChallengeResponseAuthentication no
+      PubkeyAuthentication yes
+      PermitRootLogin prohibit-password
+      X11Forwarding no
+      AllowAgentForwarding no
+      MaxAuthTries 4
+      LoginGraceTime 30
+
   - path: /etc/tigerbeetle/tigerbeetle.env
     owner: root:root
     permissions: "0644"
@@ -89,6 +105,9 @@ write_files:
       WantedBy=multi-user.target
 
 runcmd:
+  # Apply the sshd hardening drop-in without waiting for reboot.
+  - "systemctl reload ssh"
+
   - [ mkdir, -p, /var/lib/tigerbeetle ]
   - [ chown, "tigerbeetle:tigerbeetle", /var/lib/tigerbeetle ]
   - [ chmod, "0750", /var/lib/tigerbeetle ]

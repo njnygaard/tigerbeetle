@@ -48,11 +48,12 @@ variable "ssh_pubkey_path" {
 
 variable "ssh_allowed_cidrs" {
   type        = list(string)
-  description = "CIDRs permitted to reach port 22 on the droplet. Keep tight — your operator IP(s) only."
+  description = "CIDRs permitted to reach port 22. Default is 0.0.0.0/0 because sshd is locked to pubkey-only auth via cloud-init (PasswordAuthentication no, PermitRootLogin prohibit-password). Tighten if you want defense-in-depth."
+  default     = ["0.0.0.0/0"]
 
   validation {
     condition     = length(var.ssh_allowed_cidrs) > 0
-    error_message = "ssh_allowed_cidrs must not be empty — set at least your current public IP as x.x.x.x/32."
+    error_message = "ssh_allowed_cidrs must not be empty."
   }
 }
 

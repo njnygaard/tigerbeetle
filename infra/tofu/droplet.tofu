@@ -29,4 +29,11 @@ resource "digitalocean_droplet" "this" {
     var.environment,
     var.project_name,
   ]
+
+  # cloud-init runs once at first boot. Without this, cosmetic edits to the
+  # cloud-init template force a droplet replacement on the next apply.
+  # Intentional rebuilds still work via `tofu taint digitalocean_droplet.this`.
+  lifecycle {
+    ignore_changes = [user_data]
+  }
 }
