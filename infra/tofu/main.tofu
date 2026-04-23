@@ -26,7 +26,7 @@ locals {
 
   cloud_init = templatefile("${path.module}/cloud-init.yaml.tofutpl", {
     tigerbeetle_version = var.tigerbeetle_version
-    cluster_id_hex      = random_id.cluster.hex
+    cluster_id          = random_id.cluster.dec
     volume_name         = "${local.name_prefix}-data"
   })
 }

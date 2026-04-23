@@ -12,8 +12,8 @@ variable "environment" {
 
 variable "do_region" {
   type        = string
-  description = "DigitalOcean region slug."
-  default     = "nyc3"
+  description = "DigitalOcean region slug. Default sfo3 is the newer of the two active San Francisco datacenters (sfo1 retired; sfo2 and sfo3 active)."
+  default     = "sfo3"
 }
 
 variable "droplet_size" {

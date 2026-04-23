@@ -9,11 +9,12 @@
 *.tofustate
 *.tofustate.*
 
-# User-filled variable files — commit tofu.tfvars.example, not the real thing.
-tofu.tfvars
-terraform.tfvars
+# User-filled variable files — commit dev.auto.tfvars.example, not the real thing.
+# *.auto.tfvars covers dev.auto.tfvars, staging.auto.tfvars, etc.
 *.auto.tfvars
 *.auto.tofuvars
+tofu.tfvars
+terraform.tfvars
 
 # OpenTofu / HCL crash logs.
 crash.log

@@ -9,8 +9,8 @@ output "droplet_ipv4_private" {
 }
 
 output "cluster_id" {
-  description = "128-bit TigerBeetle cluster ID (hex). Needed by the REPL and any client."
-  value       = random_id.cluster.hex
+  description = "128-bit TigerBeetle cluster ID as a decimal integer (what `tigerbeetle --cluster=` expects). The `random_id.cluster.hex` attribute is the same 128-bit value, but the CLI does not accept hex."
+  value       = random_id.cluster.dec
 }
 
 output "ssh_command" {
@@ -20,5 +20,5 @@ output "ssh_command" {
 
 output "repl_command" {
   description = "Copy-pasteable TigerBeetle REPL command (requires local tigerbeetle binary)."
-  value       = "tigerbeetle repl --cluster=${random_id.cluster.hex} --addresses=${digitalocean_droplet.this.ipv4_address}:${var.tigerbeetle_port}"
+  value       = "tigerbeetle repl --cluster=${random_id.cluster.dec} --addresses=${digitalocean_droplet.this.ipv4_address}:${var.tigerbeetle_port}"
 }

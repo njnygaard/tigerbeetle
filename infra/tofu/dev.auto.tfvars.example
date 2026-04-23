@@ -1,11 +1,12 @@
-# Copy to tofu.tfvars and fill in.
-# tofu.tfvars is gitignored — the example file is not.
+# Copy to dev.auto.tfvars and fill in.
+# dev.auto.tfvars is gitignored (via the *.auto.tfvars pattern); the example file is not.
+# OpenTofu auto-loads any file matching *.auto.tfvars, so no -var-file flag is needed.
 #
 # DIGITALOCEAN_TOKEN must be set as an environment variable, not here.
 
 project_name = "tigerbeetle"
 environment  = "dev"
-do_region    = "nyc3"
+do_region    = "sfo3"
 
 droplet_size   = "s-2vcpu-4gb"
 volume_size_gb = 50

@@ -30,10 +30,12 @@ See the design plan at `plans/Lucra/deploy-tigerbeetle-digitalocean.md` in the `
 
 ```sh
 cd infra/tofu
-cp tofu.tfvars.example tofu.tfvars
-# edit tofu.tfvars — at minimum, set ssh_allowed_cidrs and client_allowed_cidrs to your public IP
+cp dev.auto.tfvars.example dev.auto.tfvars
+# edit dev.auto.tfvars — at minimum, set ssh_allowed_cidrs and client_allowed_cidrs to your public IP
 tofu init
 ```
+
+`dev.auto.tfvars` is auto-loaded by OpenTofu (the `*.auto.tfvars` suffix is part of the auto-load list), so no `-var-file` flag is needed on `plan`/`apply`/`destroy`.
 
 ## Deploy
 
